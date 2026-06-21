@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "2.0.0",
+  "info": {
+    "title": "Vulnerability SLA Tracker",
+    "id": {
+      "group": null,
+      "name": "vuln_sla_tracker",
+      "version": "0.1.0"
+    },
+    "author": [
+      {
+        "name": "Ryan",
+        "email": null,
+        "company": null
+      }
+    ],
+    "releaseDate": null,
+    "description": "Confirms which CVEs from the Splunk security advisories feed actually affect installed Splunk apps/add-ons or the core platform version, tracks each confirmed finding against SLA (Critical 7d / High 30d / Medium 90d), and alerts on state changes only.",
+    "classification": {
+      "intendedAudience": "IT Security",
+      "categories": [
+        "Security, Fraud & Compliance"
+      ],
+      "developmentStatus": "Beta"
+    },
+    "commonInformationModels": null,
+    "license": {
+      "name": null,
+      "text": null,
+      "uri": null
+    },
+    "privacyPolicy": {
+      "name": null,
+      "text": null,
+      "uri": null
+    },
+    "releaseNotes": {
+      "name": null,
+      "text": "./README.md",
+      "uri": null
+    }
+  },
+  "dependencies": null,
+  "tasks": null,
+  "inputGroups": null,
+  "incompatibleApps": null,
+  "platformRequirements": null,
+  "supportedDeployments": [
+    "_standalone",
+    "_distributed"
+  ],
+  "targetWorkloads": [
+    "_search_heads"
+  ]
+}

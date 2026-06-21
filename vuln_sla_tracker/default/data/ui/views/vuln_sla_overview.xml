@@ -1,0 +1,139 @@
+<dashboard version="1.1" theme="light">
+  <label>Vulnerability SLA Tracker</label>
+  <description>Confirmed vulnerabilities affecting installed Splunk apps/add-ons and core version. Only shows findings where the installed version is actually inside the affected range.</description>
+
+  <row>
+    <panel>
+      <single>
+        <title>Open Critical (7d SLA)</title>
+        <search>
+          <query>| inputlookup vuln_sla_tracking_lookup | search severity=Critical (status="Open" OR status="Breached") | stats count</query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="rangeColors">["0x53a051","0xd93f3c"]</option>
+        <option name="rangeValues">[1]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Open High (30d SLA)</title>
+        <search>
+          <query>| inputlookup vuln_sla_tracking_lookup | search severity=High (status="Open" OR status="Breached") | stats count</query>
+        </search>
+        <option name="rangeColors">["0x53a051","0xf8be34"]</option>
+        <option name="rangeValues">[1]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Open Medium (90d SLA)</title>
+        <search>
+          <query>| inputlookup vuln_sla_tracking_lookup | search severity=Medium (status="Open" OR status="Breached") | stats count</query>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Currently Breached (any severity)</title>
+        <search>
+          <query>| inputlookup vuln_sla_tracking_lookup | search status=Breached | stats count</query>
+        </search>
+        <option name="rangeColors">["0x53a051","0xd93f3c"]</option>
+        <option name="rangeValues">[1]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Open Findings - Confirmed Affected Only</title>
+      <table>
+        <search>
+          <query>
+            | inputlookup vuln_sla_tracking_lookup
+            | search (status="Open" OR status="Breached")
+            | eval days_remaining = round((strptime(sla_deadline,"%Y-%m-%dT%H:%M:%S.%6N") - now())/86400, 1)
+            | table cve_id, component, severity, installed_version, fixed_version, recommended_fix, cvss_score, first_detected, sla_deadline, days_remaining, status, advisory_url
+            | sort severity, days_remaining
+          </query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <format type="color" field="status">
+          <colorPalette type="map">{"Open":#5A8F7B,"Breached":#D93F3C}</colorPalette>
+        </format>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Excluded From Alerting (Audit Trail)</title>
+      <table>
+        <search>
+          <query>
+            | inputlookup vuln_sla_tracking_lookup
+            | search status=Excluded
+            | table cve_id, component, severity, installed_version, exclusion_reason, first_detected
+            | sort severity
+          </query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+    <panel>
+      <title>Active Exclusion Rules</title>
+      <table>
+        <search>
+          <query>| inputlookup exclusions_lookup</query>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Needs Review - Unconfirmable (no installed version / unparseable advisory range)</title>
+      <table>
+        <search>
+          <query>
+            | inputlookup vuln_sla_tracking_lookup
+            | search (status="VersionUnknown" OR status="ParseError")
+            | eval issue=if(status="VersionUnknown","Installed app reports no version","Advisory range did not parse")
+            | table cve_id, component, severity, installed_version, version_range, status, issue, first_detected
+            | sort status, severity
+          </query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>New Findings Over Time, by Severity</title>
+      <chart>
+        <search>
+          <query>
+            index=vuln_findings sourcetype=vuln_sla_finding transition="New"
+            | timechart span=1d count by severity
+          </query>
+          <earliest>-30d</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+      </chart>
+    </panel>
+  </row>
+</dashboard>

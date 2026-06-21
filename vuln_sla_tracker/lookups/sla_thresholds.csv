@@ -1,0 +1,4 @@
+severity,sla_days
+Critical,7
+High,30
+Medium,90

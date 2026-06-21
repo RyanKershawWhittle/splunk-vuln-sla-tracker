@@ -1,0 +1,7 @@
+﻿component,cve_id,reason,added_by,expiry_date
+acme_network_toolkit,CVE-2026-0004,Risk accepted - compensating WAF rule in place; vendor patch tracked under CHG0000001,security-team,2026-12-31
+org_internal_*,*,Internally-managed app - patched via your internal release pipeline (out of this tracker's scope),security-team,
+itsi,*,Splunk premium app (ITSI) - patched via Splunk's ITSI release cycle (out of this tracker's scope),security-team,
+SA-ITOA,*,Splunk ITSI suite component (SA-ITOA) - patched via Splunk's ITSI release cycle,security-team,
+SA-ITSI-*,*,Splunk ITSI suite supporting add-ons - patched via Splunk's ITSI release cycle,security-team,
+DA-ITSI-*,*,Splunk ITSI domain add-ons - patched via Splunk's ITSI release cycle,security-team,
